@@ -1,0 +1,94 @@
+import { useState } from "react";
+import "./Home.css";
+import Chat from "./Chat";
+
+function handleFileChange(event, setPreview) {
+  const file = event.target.files?.[0];
+  if (file) {
+    setPreview(URL.createObjectURL(file));
+  }
+}
+
+function CarForm({ preview, setPreview, handleSubmitForm }) {
+  return (
+    <section className="car" aria-labelledby="car-title">
+      <div className="car__hero">
+        <header className="car__hero-header">
+          <h1 className="car__hero-title">
+            Faça upload da foto do seu veículo
+          </h1>
+          <p className="car__hero-subtitle">
+            Envie uma imagem JPG ou PNG para gerar a descrição do carro.
+          </p>
+        </header>
+
+        <figure className="car__figure">
+          <img src={preview} alt="Foto do carro" className="car__image" />
+        </figure>
+
+        <form
+          className="car__upload"
+          encType="multipart/form-data"
+          onSubmit={handleSubmitForm}
+        >
+          <input
+            type="file"
+            accept="image/jpeg, image/png"
+            className="car__file"
+            onChange={(e) => handleFileChange(e, setPreview)}
+          />
+          <input type="submit" value="Enviar" className="car__submit" />
+        </form>
+      </div>
+    </section>
+  );
+}
+
+export default function Home() {
+  const [isUploading, setIsUploading] = useState(false);
+  const [preview, setPreview] = useState(
+    "https://placehold.co/600x400?text=Foto+do+carro",
+  );
+
+  function handleSubmitForm(event) {
+    event.preventDefault();
+    setIsUploading(true);
+  }
+
+  return (
+    <div className="home">
+      <aside className="sidebar">
+        <nav aria-label="Navegação principal">
+          <ul className="sidebar__list">
+            <li>
+              <a
+                href="#"
+                className="sidebar__link is-active"
+                aria-current="page"
+              >
+                Chat
+              </a>
+            </li>
+            <li>
+              <a href="#" className="sidebar__link">
+                Fotos geradas
+              </a>
+            </li>
+          </ul>
+        </nav>
+      </aside>
+
+      <main className="content">
+        {isUploading ? (
+          <Chat originalPhoto={preview} />
+        ) : (
+          <CarForm
+            preview={preview}
+            setPreview={setPreview}
+            handleSubmitForm={handleSubmitForm}
+          />
+        )}
+      </main>
+    </div>
+  );
+}
