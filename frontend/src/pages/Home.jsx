@@ -1,6 +1,7 @@
 import { useState } from "react";
 import "./Home.css";
 import Chat from "./Chat";
+import keycloak from "../scripts/keycloak";
 
 function handleFileChange(event, setPreview) {
   const file = event.target.files?.[0];
@@ -44,6 +45,30 @@ function CarForm({ preview, setPreview, handleSubmitForm }) {
   );
 }
 
+function Sidebar() {
+  const user = keycloak.tokenParsed;
+
+  return (
+    <aside className="sidebar">
+      <nav aria-label="Navegação principal">
+        <ul className="sidebar__list">
+          <li>
+            <a href="#" className="sidebar__link is-active" aria-current="page">
+              Chat
+            </a>
+          </li>
+          <li>
+            <a href="#" className="sidebar__link">
+              Fotos geradas
+            </a>
+          </li>
+        </ul>
+      </nav>
+      <div className="sidebar_email">{user.email}</div>
+    </aside>
+  );
+}
+
 export default function Home() {
   const [isUploading, setIsUploading] = useState(false);
   const [preview, setPreview] = useState(
@@ -57,27 +82,7 @@ export default function Home() {
 
   return (
     <div className="home">
-      <aside className="sidebar">
-        <nav aria-label="Navegação principal">
-          <ul className="sidebar__list">
-            <li>
-              <a
-                href="#"
-                className="sidebar__link is-active"
-                aria-current="page"
-              >
-                Chat
-              </a>
-            </li>
-            <li>
-              <a href="#" className="sidebar__link">
-                Fotos geradas
-              </a>
-            </li>
-          </ul>
-        </nav>
-      </aside>
-
+      <Sidebar />
       <main className="content">
         {isUploading ? (
           <Chat originalPhoto={preview} />
