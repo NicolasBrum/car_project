@@ -10,7 +10,7 @@ function handleFileChange(event, setPreview) {
   }
 }
 
-function CarForm({ preview, setPreview, handleSubmitForm }) {
+function CarForm({ preview, setPreview, handleSubmitForm, formFeedback }) {
   return (
     <section className="car" aria-labelledby="car-title">
       <div className="car__hero">
@@ -40,6 +40,7 @@ function CarForm({ preview, setPreview, handleSubmitForm }) {
           />
           <input type="submit" value="Enviar" className="car__submit" />
         </form>
+        {formFeedback.message && <p>{formFeedback.message}</p>}
       </div>
     </section>
   );
@@ -74,9 +75,15 @@ export default function Home() {
   const [preview, setPreview] = useState(
     "https://placehold.co/600x400?text=Foto+do+carro",
   );
+  const [formFeedback, setFormFeedback] = useState({ message: "" });
 
   function handleSubmitForm(event) {
     event.preventDefault();
+    if (preview === "https://placehold.co/600x400?text=Foto+do+carro") {
+      setFormFeedback({ message: "Nenhuma foto foi selecionada!" });
+      return;
+    }
+
     setIsUploading(true);
   }
 
@@ -91,6 +98,7 @@ export default function Home() {
             preview={preview}
             setPreview={setPreview}
             handleSubmitForm={handleSubmitForm}
+            formFeedback={formFeedback}
           />
         )}
       </main>

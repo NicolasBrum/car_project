@@ -1,4 +1,5 @@
 import "./Chat.css";
+import { useEffect } from "react";
 
 function CarInfo({ preview }) {
   return (
@@ -34,6 +35,8 @@ function CarInfo({ preview }) {
 }
 
 export default function Chat({ originalPhoto }) {
+  useEffect(() => {}, []);
+
   return (
     <section className="chat" aria-label="Bate-papo com a IA">
       <div className="chat__messages" />
