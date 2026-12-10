@@ -6,7 +6,13 @@ import keycloak from "../scripts/keycloak";
 function handleFileChange(event, setPreview) {
   const file = event.target.files?.[0];
   if (file) {
-    setPreview(URL.createObjectURL(file));
+    const mediaType = file.name.split(".");
+
+    setPreview((value) => ({
+      ...value,
+      photo: URL.createObjectURL(file),
+      mediaType: mediaType[mediaType.length - 1],
+    }));
   }
 }
 
@@ -24,7 +30,7 @@ function CarForm({ preview, setPreview, handleSubmitForm, formFeedback }) {
         </header>
 
         <figure className="car__figure">
-          <img src={preview} alt="Foto do carro" className="car__image" />
+          <img src={preview.photo} alt="Foto do carro" className="car__image" />
         </figure>
 
         <form
@@ -72,14 +78,15 @@ function Sidebar() {
 
 export default function Home() {
   const [isUploading, setIsUploading] = useState(false);
-  const [preview, setPreview] = useState(
-    "https://placehold.co/600x400?text=Foto+do+carro",
-  );
+  const [preview, setPreview] = useState({
+    photo: "https://placehold.co/600x400?text=Foto+do+carro",
+    mediaType: null,
+  });
   const [formFeedback, setFormFeedback] = useState({ message: "" });
 
   function handleSubmitForm(event) {
     event.preventDefault();
-    if (preview === "https://placehold.co/600x400?text=Foto+do+carro") {
+    if (preview.photo === "https://placehold.co/600x400?text=Foto+do+carro") {
       setFormFeedback({ message: "Nenhuma foto foi selecionada!" });
       return;
     }
@@ -92,7 +99,7 @@ export default function Home() {
       <Sidebar />
       <main className="content">
         {isUploading ? (
-          <Chat originalPhoto={preview} />
+          <Chat preview={preview} />
         ) : (
           <CarForm
             preview={preview}

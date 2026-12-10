@@ -1,9 +1,9 @@
 .chat {
   --chat-aside-width: 300px;
-
   flex: 1;
   align-self: stretch;
   display: flex;
+  justify-content: end;
   flex-direction: column;
   background: #fff;
   border-radius: 8px;
@@ -50,8 +50,7 @@
 }
 
 .chat__messages {
-  flex: 1;
-  min-height: 150px;
+  margin-bottom: 10px;
 }
 
 .chat__form {
@@ -75,6 +74,20 @@
   color: #fff;
   font: inherit;
   cursor: pointer;
+}
+
+.chat__input:disabled,
+.chat__button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.chat__status {
+  color: #6b7280;
+}
+
+.chat__status--error {
+  color: #dc2626;
 }
 
 .preview {
