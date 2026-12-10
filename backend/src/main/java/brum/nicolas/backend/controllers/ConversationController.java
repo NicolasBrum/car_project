@@ -25,7 +25,8 @@ public class ConversationController {
 
     @PostMapping("/{id}/messages")
     public ResponseEntity<MessageResponseDto> sendMessage(@PathVariable Long id, @RequestBody EditRequestDTO editRequestDTO) {
-        var imageBytes = conversationService.editImage(id, editRequestDTO.prompt());
-        return ResponseEntity.ok(new MessageResponseDto(imageBytes));
+        var response = conversationService.editImage(id, editRequestDTO.prompt());
+        return ResponseEntity.ok(response);
     }
+
 }

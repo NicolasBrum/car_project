@@ -1,6 +1,7 @@
 package brum.nicolas.backend.services;
 
 import brum.nicolas.backend.dtos.ConversationDTO;
+import brum.nicolas.backend.dtos.MessageResponseDto;
 import brum.nicolas.backend.entities.Conversation;
 import brum.nicolas.backend.entities.ConversationImage;
 import brum.nicolas.backend.entities.Image;
@@ -49,11 +50,12 @@ public class ConversationService {
         return new ConversationDTO(conversation.getId());
     }
 
-    public byte[] editImage(Long id, String prompt){
+    public MessageResponseDto editImage(Long id, String prompt){
         Image image = conversationImageRepository.findCurrentImage(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND,"conversa não encontrada"));
 
         String filename = image.getFileName() != null ? image.getFileName() : "image.png";
+        MediaType mediaType = MediaType.parseMediaType(image.getContentType());
 
         ImageOptions imageOptions = ImageOptionsBuilder.builder()
                 .model("gpt-image-2")
@@ -69,7 +71,7 @@ public class ConversationService {
 
         AiImageEditPrompt imageEditPrompt = AiImageEditPrompt.builder()
                 .resource(resource)
-                .mediaType(MediaType.parseMediaType(image.getContentType()))
+                .mediaType(mediaType)
                 .instruction(prompt)
                 .imageOptions(imageOptions)
                 .build();
@@ -79,7 +81,8 @@ public class ConversationService {
         if(generation.getResult() == null && generation.getResult().getOutput().getB64Json() == null){
             throw new RuntimeException("teste");
         }
-        return Base64.getDecoder().decode(generation.getResult().getOutput().getB64Json());
+        var imageBytes = Base64.getDecoder().decode(generation.getResult().getOutput().getB64Json());
+        return new MessageResponseDto(imageBytes, mediaType.toString());
     }
 
 
