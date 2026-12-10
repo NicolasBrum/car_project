@@ -1,9 +1,9 @@
 .chat {
   --chat-aside-width: 300px;
-
   flex: 1;
   align-self: stretch;
   display: flex;
+  justify-content: end;
   flex-direction: column;
   background: #fff;
   border-radius: 8px;
@@ -51,7 +51,64 @@
 
 .chat__messages {
   flex: 1;
-  min-height: 150px;
+  min-height: 0;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  margin-bottom: 10px;
+  padding-right: 0.25rem;
+}
+
+.chat__messages > :first-child {
+  margin-top: auto;
+}
+
+.chat__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.chat__message {
+  max-width: 70%;
+  padding: 0.6rem 0.9rem;
+  border-radius: 12px;
+}
+
+.chat__message p {
+  margin: 0;
+}
+
+.chat__message--user {
+  align-self: flex-end;
+  background: #2563eb;
+  color: #fff;
+  border-bottom-right-radius: 4px;
+}
+
+.chat__message--assistant {
+  align-self: flex-start;
+  background: #f3f4f6;
+  color: #111827;
+  border-bottom-left-radius: 4px;
+}
+
+.chat__message--error {
+  background: #fef2f2;
+  color: #dc2626;
+}
+
+.chat__image {
+  display: block;
+  width: 360px;
+  max-width: 100%;
+  height: auto;
+  max-height: 360px;
+  object-fit: contain;
+  border-radius: 8px;
 }
 
 .chat__form {
@@ -77,14 +134,19 @@
   cursor: pointer;
 }
 
-/*.visually-hidden {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip: rect(0 0 0 0);
-  white-space: nowrap;
-}*/
+.chat__input:disabled,
+.chat__button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.chat__status {
+  color: #6b7280;
+}
+
+.chat__status--error {
+  color: #dc2626;
+}
 
 .preview {
   width: 100%;
