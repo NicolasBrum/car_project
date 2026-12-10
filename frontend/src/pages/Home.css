@@ -55,8 +55,38 @@ body {
   color: #fff;
 }
 
+.sidebar__user {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  overflow-wrap: anywhere;
+}
+
+.sidebar__name {
+  color: #fff;
+  font-weight: 600;
+}
+
 .sidebar_email {
   color: #dbeafe;
+  font-size: 0.875rem;
+}
+
+.sidebar__profile {
+  margin-top: 0.5rem;
+  padding: 0.5rem 0.8rem;
+  border: 1px solid #374151;
+  border-radius: 6px;
+  background: transparent;
+  color: #d1d5db;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.sidebar__profile:hover {
+  background: #1f2937;
+  color: #fff;
 }
 
 .content {

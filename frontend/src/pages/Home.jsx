@@ -66,7 +66,18 @@ function Sidebar() {
           </li>
         </ul>
       </nav>
-      <div className="sidebar_email">{user.email}</div>
+      <div className="sidebar__user">
+        <span className="sidebar__name">{user.name ?? user.preferred_username}</span>
+        <span className="sidebar_email">{user.email}</span>
+        {/* leva para a página de conta do Keycloak; ao voltar, o app recarrega e o token já vem com os dados novos */}
+        <button
+          type="button"
+          className="sidebar__profile"
+          onClick={() => keycloak.accountManagement()}
+        >
+          Editar perfil
+        </button>
+      </div>
     </aside>
   );
 }

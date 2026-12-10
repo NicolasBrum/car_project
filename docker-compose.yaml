@@ -26,5 +26,60 @@ services:
     depends_on:
       - postgres
 
+  car-db:
+    image: postgres:17
+    container_name: car-db
+    environment:
+      POSTGRES_DB: car_project
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: admin
+    ports:
+      # 5433 no host para nao conflitar com o Postgres local na 5432
+      - "5433:5432"
+    volumes:
+      - car_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d car_project"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  backend:
+    build:
+      context: ./backend
+    container_name: car-backend
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://car-db:5432/car_project
+      SPRING_DATASOURCE_USERNAME: postgres
+      SPRING_DATASOURCE_PASSWORD: admin
+      # lida do ambiente do host ou de um arquivo .env ao lado deste compose
+      API_KEY: ${API_KEY}
+      CORS_ALLOWED_ORIGINS: http://localhost:5173
+      # o navegador acessa o Keycloak por localhost:8080, entao o "iss" dos tokens e localhost...
+      KEYCLOAK_ISSUER_URI: http://localhost:8080/realms/car_project
+      # ...mas dentro da rede do docker o Keycloak e "keycloak": as chaves publicas sao baixadas por aqui
+      SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_JWK_SET_URI: http://keycloak:8080/realms/car_project/protocol/openid-connect/certs
+    ports:
+      - "8081:8081"
+    depends_on:
+      car-db:
+        condition: service_healthy
+      keycloak:
+        condition: service_started
+
+  frontend:
+    build:
+      context: ./frontend
+      args:
+        VITE_API_URL: http://localhost:8081
+        VITE_KEYCLOAK_URL: http://localhost:8080
+    container_name: car-frontend
+    ports:
+      # mesma porta do Vite dev: redirect URI e CORS ja estao configurados para ela
+      - "5173:80"
+    depends_on:
+      - backend
+
 volumes:
   keycloak_data:
+  car_data:
