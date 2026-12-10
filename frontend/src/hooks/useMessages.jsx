@@ -6,7 +6,7 @@ export default function useMessages(preview) {
   const [isLoading, setIsLoading] = useState(false);
   const [status, setStatus] = useState(null);
   const [error, setError] = useState(null);
-  const [isSending, setIsSending] = useState(false);
+  const [messages, setMessages] = useState([]);
 
   useEffect(() => {
     let ignore = false;
@@ -14,6 +14,7 @@ export default function useMessages(preview) {
     async function startConversation() {
       setIsLoading(true);
       setError(null);
+      setMessages([]);
       setStatus("Iniciando conversa...");
 
       try {
@@ -33,7 +34,6 @@ export default function useMessages(preview) {
 
         if (!ignore) setConversation(data);
       } catch (err) {
-        9;
         if (!ignore) setError(err);
       } finally {
         if (!ignore) {
@@ -50,22 +50,65 @@ export default function useMessages(preview) {
     };
   }, [preview]);
 
-  async function sendMessage(prompt) {
-    if (!conversation) {
-      throw new Error("A conversa ainda não foi iniciada");
-    }
+  function updateMessage(id, changes) {
+    setMessages((prev) =>
+      prev.map((message) =>
+        message.id === id ? { ...message, ...changes } : message,
+      ),
+    );
+  }
 
-    setIsSending(true);
+  async function sendMessage(prompt) {
+    if (!conversation) return;
+
+    const assistantId = crypto.randomUUID();
+
+    setMessages((prev) => [
+      ...prev,
+      {
+        id: crypto.randomUUID(),
+        role: "user",
+        type: "text",
+        content: prompt,
+        status: "done",
+      },
+      {
+        id: assistantId,
+        role: "assistant",
+        type: "image",
+        content: null,
+        status: "pending",
+      },
+    ]);
 
     try {
-      return await api(`/conversations/${conversation.id}/messages`, {
+      const data = await api(`/conversations/${conversation.id}/messages`, {
         method: "POST",
         body: { prompt },
       });
-    } finally {
-      setIsSending(false);
+
+      updateMessage(assistantId, {
+        content: `data:${data.mediaType};base64,${data.image}`,
+        status: "done",
+      });
+    } catch (err) {
+      updateMessage(assistantId, {
+        type: "text",
+        content: `Não foi possível gerar a imagem: ${err.message}`,
+        status: "error",
+      });
     }
   }
 
-  return { conversation, isLoading, error, status, sendMessage, isSending };
+  const isSending = messages.some((message) => message.status === "pending");
+
+  return {
+    conversation,
+    isLoading,
+    error,
+    status,
+    messages,
+    sendMessage,
+    isSending,
+  };
 }

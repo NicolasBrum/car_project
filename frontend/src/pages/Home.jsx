@@ -64,11 +64,6 @@ function Sidebar() {
               Chat
             </a>
           </li>
-          <li>
-            <a href="#" className="sidebar__link">
-              Fotos geradas
-            </a>
-          </li>
         </ul>
       </nav>
       <div className="sidebar_email">{user.email}</div>

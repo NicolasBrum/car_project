@@ -15,7 +15,8 @@ export default async function api(endpoint, { method = "GET", headers = {}, body
   const data = await response.json().catch(() => null);
 
   if (!response.ok) {
-    throw new Error(data?.message ?? `Erro ${response.status}`);
+    // o backend responde erros no formato ProblemDetail: { title, status, detail, ... }
+    throw new Error(data?.detail ?? data?.title ?? `Erro ${response.status}`);
   }
 
   return data;
